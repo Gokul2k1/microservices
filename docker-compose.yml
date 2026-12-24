@@ -1,0 +1,63 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: microservices-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: microservices
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  user_service:
+    build: ./user_service
+    restart: unless-stopped
+    environment:
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: appuser
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: microservices
+      JWT_SECRET: ${JWT_SECRET}
+      ACCESS_KEY: ${ACCESS_KEY}
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  todo_service:
+    build: ./todo_service
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: 3001
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: microservices
+      DB_USER: appuser
+      DB_PASSWORD: ${DB_PASSWORD}
+      USER_SERVICE_URL: http://user_service:3000
+    depends_on:
+      db:
+        condition: service_healthy
+      user_service:
+        condition: service_started
+
+volumes:
+  mysql_data:
+    name: microservices_mysql_data

@@ -1,0 +1,26 @@
+{
+  "development": {
+    "username": "appuser",
+    "password": "thinkbig",
+    "database": "microservices",
+    "host": "db",
+    "port": 3306,
+    "dialect": "mysql"
+  },
+  "test": {
+    "username": "root",
+    "password": null,
+    "database": "microservices",
+    "host": "db",
+    "port": 3306,
+    "dialect": "mysql"
+  },
+  "production": {
+    "username": "root",
+    "password": null,
+    "database": "microservices",
+    "host": "db",
+    "port": 3306,
+    "dialect": "mysql"
+  }
+} 
